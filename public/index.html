@@ -19,7 +19,7 @@
 
   if (localStorage.getItem('vault_theme') === 'light') document.documentElement.classList.remove('dark');
   else document.documentElement.classList.add('dark');
-  
+
   window.__earlySwitchRequested = false;
   function handleEarlySwitch() {
     window.__earlySwitchRequested = true;
@@ -451,13 +451,13 @@ window.switchAccount = async () => {
 
   window.session = null; window.profile = null; window.txns = []; window._pinVerified = false; window.isTxnLoading = false; window.authMode = 'login';
   localStorage.removeItem('vault_admin_token'); localStorage.removeItem('vault_pending_delete');
-  
+
   hideBoot();
   const root = document.getElementById('root');
   if (root) root.innerHTML = `<div class="p-10 text-center w-full mt-20 fade-in"><div class="w-10 h-10 border-4 border-vEmerald border-t-transparent rounded-full animate-spin mx-auto mb-4"></div><p class="font-bold text-slate-500">${_t('logging_out')}</p></div>`;
 
   try { if (window.supa) await window.withTimeout(window.supa.auth.signOut({ scope: 'local' }), 3000, 'Sign out timed out'); } catch (e) {}
-  
+
   if (typeof window.ultimateTimeout !== 'undefined') clearTimeout(window.ultimateTimeout);
   window._switchingAccount = false;
   window.render();
@@ -469,7 +469,7 @@ window.loadProfile = async () => {
   const session = window.session;
   if (!session?.user?.id) return false;
   const userId = session.user.id;
-  
+
   try {
     const { data, error } = await window.withTimeout(
       window.supa.from('profiles').select('*').eq('id', userId).maybeSingle(),
@@ -577,7 +577,7 @@ window.render = () => {
   const root = document.getElementById('root');
   if (!window.session) { root.innerHTML = buildLandingDesktopWrapper(); lucide.createIcons(); return; }
   if (window.profile && window.profile.is_suspended) { root.innerHTML = buildSuspended(); lucide.createIcons(); return; }
-  
+
   if (window.profile && (!window.profile.pin_set || !window._pinVerified)) {
     const isSetup = !window.profile.pin_set;
     root.innerHTML = `
@@ -599,7 +599,7 @@ window.render = () => {
     lucide.createIcons();
     return;
   }
-  
+
   root.innerHTML = buildShell(buildTabContent());
   lucide.createIcons(); 
   updateNav();
@@ -760,7 +760,7 @@ function buildFeedbackFab(){
   return `
   <div id="feedbackFabWrap" class="md:hidden fixed z-40 flex flex-col items-end" style="right:20px; bottom:96px;">
     <div id="fabLabel" class="mb-2" style="opacity:0; transition:opacity .3s ease;">
-      <span class="px-3 py-1 rounded-full bg-slate-900/80 dark:bg-black/70 text-white text-[10px] font-bold whitespace-nowrap">ফিডব্যাক</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900/80 dark:bg-black/70 text-white text-[10px] font-bold whitespace-nowrap">Feedback</span>
     </div>
     <div id="feedbackSubButtons" class="flex flex-col items-end gap-3 mb-3 opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
       <button onclick="window.openWhatsappFeedback()" class="w-12 h-12 rounded-full bg-[#25D366] shadow-lg flex items-center justify-center active:scale-90 transition-transform" title="WhatsApp">
@@ -1183,7 +1183,7 @@ function buildAdd(){
   const incClass = isInc ? 'shadow-sm bg-vEmerald text-[#04150c]' : 'text-slate-500';
   const expClass = !isInc ? 'shadow-sm bg-vRose text-white' : 'text-slate-500';
   const btnClass = isInc ? 'bg-vEmerald text-[#04150c] shadow-vEmerald/30' : 'bg-vRose text-white shadow-vRose/30';
-  
+
   return `
   <h2 class="disp text-2xl font-extrabold mb-5 flex items-center gap-2 tracking-tight mt-2"><i data-lucide="plus-circle" class="w-6 h-6 text-vEmerald"></i> ${_t('new_entry')}</h2>
   <div class="glass rounded-[28px] p-5 md:p-7 shadow-sm">
@@ -1237,21 +1237,21 @@ window.submitEntry = async () => {
   btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin mx-auto"></i>'; 
   btn.disabled = true; 
   lucide.createIcons();
-  
+
   try {
     const amount = Number(document.getElementById('entryAmount').value); 
     const source = document.getElementById('entrySource').value.trim();
     if (!amount || amount <= 0 || !source) throw new Error(_t('req_fields'));
-    
+
     const row = { user_id: window.session.user.id, type: window._entryType, category: source, amount, note: document.getElementById('entryNote').value||null, txn_date: document.getElementById('entryDate').value, ref_id: refId() };
     const { data, error } = await window.supa.from('transactions').insert([row]).select();
     if (error) throw error; 
-    
+
     window.showToast(_t('save_success')); 
     window.notify('transaction_add', row); 
-    
+
     if (data && data.length > 0) window.txns.unshift(data[0]);
-    
+
     ['entryAmount', 'entrySource', 'entryNote'].forEach(id => {
       const el = document.getElementById(id);
       if(el) el.value = '';
@@ -1473,7 +1473,7 @@ function buildProfile(){
   const { gId, ghId } = getIdentities();
   const bothLinked = !!(gId && ghId);
   const choice = getEmailChoice();
-  
+
   return `
   <h2 class="disp text-2xl font-extrabold mb-5 flex items-center gap-2 tracking-tight mt-2"><i data-lucide="user-circle" class="w-6 h-6 text-vEmerald"></i> ${_t('profile')}</h2>
   <div class="glass rounded-[28px] p-6 mb-5 text-center shadow-sm relative">
@@ -1548,19 +1548,19 @@ window.forceSetPin = async (isReset = false) => {
     window.render(); 
     return; 
   } 
-  
+
   window._pinFlowActive = true;
   try {
     const p1 = await window.askPin(_t('setup_security_pin'), _t('setup_pin_description'));
     if (!p1) return;
     const p2 = await window.askPin(_t('confirm_pin'), _t('confirm_pin_desc'));
     if (!p2) return;
-    
+
     if (p1 !== p2) { window.showToast(_t('mismatch'), 'error'); return; }
-    
+
     window.showToast(_t('setting_pin'), 'info');
     await window.callApi('/api/pin', { action: isReset ? 'reset' : 'set', pin: p1, accessToken: window.session.access_token });
-    
+
     if(window.profile) window.profile.pin_set = true;
     window._pinVerified = true;
     localStorage.setItem('vault_pin_verified_' + window.session.user.id, 'true');
@@ -1586,7 +1586,7 @@ window.verifyPinAccess = async () => {
     const pin = await window.askPin('Enter PIN', 'Unlock Vault', true);
     if(!pin) return;
     await window.callApi('/api/pin', { action:'verify', pin, accessToken: window.session.access_token });
-    
+
     window._pinVerified = true; 
     localStorage.setItem('vault_pin_verified_' + window.session.user.id, 'true');
     window.render();
@@ -1611,7 +1611,7 @@ window.changePin = async () => {
     if (p1 !== p2) { window.showToast(_t('mismatch'), 'error'); return; }
     window.showToast(_t('updating'), 'info');
     await window.callApi('/api/pin', { action:'change', pin:p1, oldPin, accessToken: window.session.access_token }); 
-    
+
     window._pinVerified = true;
     localStorage.setItem('vault_pin_verified_' + window.session.user.id, 'true');
     window.showToast('PIN Changed');
@@ -1652,12 +1652,12 @@ window.reqDeleteAccount = async () => {
     if(!pin1) return;
     const pin2 = await window.askPin(_t('del_confirm_2'), _t('enter_pin_perm'));
     if(!pin2) return;
-    
+
     if(pin1 !== pin2) { window.showToast(_t('mismatch'), 'error'); return; }
     window.showToast(_t('verifying'), 'info');
-    
+
     await window.callApi('/api/pin', { action:'verify', pin: pin1, accessToken: window.session.access_token });
-    
+
     const identities = window.session.user.identities || [];
     const hasGoogle = identities.some(i => i.provider === 'google');
     const hasGithub = identities.some(i => i.provider === 'github');
@@ -1710,11 +1710,11 @@ window.initCropper = (e) => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
   if (file.size > 2*1024*1024) return window.showToast('Max size 2MB', 'error');
-  
+
   cropState.file = file; const reader = new FileReader();
   const modal = document.getElementById('cropperModal');
   modal.classList.remove('hidden'); modal.classList.add('flex'); modal.style.opacity = '0';
-  
+
   reader.onload = (ev) => {
     const img = document.getElementById('cropperImg'); cropState.img = img;
     img.onload = () => {
@@ -2230,7 +2230,7 @@ async function boot() {
 
     window.session = session;
     window._pinVerified = localStorage.getItem('vault_pin_verified_' + session.user.id) === 'true';
-    
+
     const pendingDelId = localStorage.getItem('vault_pending_delete');
     if (pendingDelId && session.user.id === pendingDelId) {
       localStorage.removeItem('vault_pending_delete');
@@ -2240,15 +2240,15 @@ async function boot() {
     }
 
     await window.loadProfile();
-    
+
     const pendingResetId = localStorage.getItem('vault_pending_pin_reset');
     if (pendingResetId && session.user.id === pendingResetId) {
       localStorage.removeItem('vault_pending_pin_reset');
       localStorage.removeItem('vault_pin_verified_' + session.user.id);
-      
+
       if (bootFinished) return;
       if (window.location.hash || window.location.search) { window.history.replaceState(null, '', window.location.pathname); }
-      
+
       window._pinVerified = false;
       if (window.profile) window.profile.pin_set = false; 
       finishBoot();
@@ -2270,7 +2270,7 @@ async function boot() {
 
   try {
     if (bootStatusText) bootStatusText.innerText = 'Connecting';
-    
+
     window.ultimateTimeout = setTimeout(() => {
       if (bootStatusText) bootStatusText.innerText = 'Taking longer than usual...';
       if (bootRetryBtn) bootRetryBtn.classList.remove('hidden');
@@ -2279,7 +2279,7 @@ async function boot() {
     const cfgRes = await window.withTimeout(fetch('/api/config', { cache: 'no-store' }), 6000, 'Config fetch timeout');
     if (!cfgRes.ok) throw new Error(`Config HTTP ${cfgRes.status}`);
     window.CFG = await cfgRes.json();
-    
+
     if (!window.CFG.supabaseUrl || !window.CFG.supabaseAnonKey) {
        throw new Error('Supabase Config Missing in Vercel');
     }
@@ -2297,7 +2297,7 @@ async function boot() {
     const { data: { session }, error: sessionError } = await window.withTimeout(
       window.supa.auth.getSession(), 6000, 'Session check timeout'
     );
-    
+
     if(sessionError) throw sessionError;
 
     if (!bootFinished) {
