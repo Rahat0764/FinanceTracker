@@ -98,6 +98,47 @@ module.exports = async (req, res) => {
         return res.status(200).json({ feedback: feedbackList });
       }
 
+      case 'mark_feedback_read': {
+        await sb.from('user_feedback').update({ is_read: true }).eq('id', payload.id).throwOnError();
+        return res.status(200).json({ ok: true });
+      }
+
+      case 'mark_feedback_unread': {
+        await sb.from('user_feedback').update({ is_read: false }).eq('id', payload.id).throwOnError();
+        return res.status(200).json({ ok: true });
+      }
+
+      case 'mark_all_feedback_read': {
+        await sb.from('user_feedback').update({ is_read: true }).eq('is_read', false).throwOnError();
+        return res.status(200).json({ ok: true });
+      }
+
+      case 'mark_all_feedback_unread': {
+        await sb.from('user_feedback').update({ is_read: false }).eq('is_read', true).throwOnError();
+        return res.status(200).json({ ok: true });
+      }
+
+      case 'delete_user_feedback': {
+        await sb.from('user_feedback').delete().eq('id', payload.id).throwOnError();
+        return res.status(200).json({ ok: true });
+      }
+
+      case 'delete_all_user_feedback': {
+        await sb.from('user_feedback').delete().neq('id', '00000000-0000-0000-0000-000000000000').throwOnError();
+        return res.status(200).json({ ok: true });
+      }
+
+      case 'reply_user_feedback': {
+        if (!payload.reply || !payload.reply.trim()) return res.status(400).json({ error: 'Reply text required' });
+        await sb.from('user_feedback').update({
+          admin_reply: payload.reply.trim(),
+          reply_at: new Date().toISOString(),
+          reply_seen: false,
+          is_read: true
+        }).eq('id', payload.id).throwOnError();
+        return res.status(200).json({ ok: true });
+      }
+
       default:
         return res.status(400).json({ error: 'Unknown command' });
     }
