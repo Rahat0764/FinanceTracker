@@ -81,6 +81,26 @@ tailwind.config = {
   #root { width: 100%; min-height: 100dvh; display: flex; flex-direction: column; }
   .pull-spin{animation:spin .7s linear infinite}
   .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 24px); }
+  .calc-btn { padding:0; height:100%; min-height:42px; border-radius:12px; transition:all .1s; font-family:'JetBrains Mono',monospace; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .calc-btn:active { transform:scale(.92); filter:brightness(.9); }
+  .dark .calc-btn:active { filter:brightness(1.2); }
+  .stmt-box-income { background-color:#dcfce7; border:2px solid #22c55e; color:#14532d; }
+  .stmt-box-expense { background-color:#fee2e2; border:2px solid #ef4444; color:#7f1d1d; }
+  .stmt-box-empty { background-color:#f8fafc; border:1.5px dashed #cbd5e1; }
+  .stmt-row { break-inside:avoid; page-break-inside:avoid; }
+  @media print {
+    @page { size:A4 portrait; margin:12mm; }
+    html, body { background:#ffffff !important; color:#0f172a !important; width:210mm !important; height:auto !important; min-height:0 !important; overflow:visible !important; }
+    body > *:not(#statementOverlay) { display:none !important; }
+    #statementOverlay { position:static !important; inset:auto !important; display:block !important; background:#ffffff !important; overflow:visible !important; padding:0 !important; margin:0 !important; width:100% !important; height:auto !important; z-index:auto !important; }
+    #statementOverlay .no-print { display:none !important; }
+    #statementWrap { max-width:100% !important; width:100% !important; padding:0 !important; margin:0 !important; }
+    #statementSheet { box-shadow:none !important; border:none !important; border-radius:0 !important; width:100% !important; max-width:100% !important; min-height:273mm !important; margin:0 !important; padding:0 !important; }
+    .stmt-box-income, .stmt-box-expense, .stmt-box-empty, .stmt-summary-card, .stmt-col-head, .stmt-period-bar { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; color-adjust:exact !important; }
+    .stmt-row { break-inside:avoid !important; page-break-inside:avoid !important; }
+  }
 </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 flex flex-col h-full w-full relative">
@@ -130,6 +150,33 @@ tailwind.config = {
   </div>
 </div>
 
+<div id="statementOverlay" class="fixed inset-0 bg-slate-900/80 dark:bg-black/90 z-[250] hidden flex-col overflow-y-auto backdrop-blur-md"></div>
+
+<div id="calc-keyboard" class="fixed bottom-0 left-0 right-0 w-full z-[9999] flex flex-col glass dark:bg-[#0e1712]/95 backdrop-blur-3xl rounded-t-3xl border-t border-slate-200 dark:border-white/10 shadow-[0_-20px_60px_rgba(0,0,0,0.4)] transition-transform duration-300 translate-y-full pb-safe" style="visibility:hidden;">
+    <div class="w-12 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mt-3 mb-1 cursor-pointer hover:bg-slate-400 transition-colors" onclick="window.closeCalc()"></div>
+    <div class="grid grid-cols-4 gap-1.5 p-3 pt-1">
+        <button type="button" onclick="window.calcPress('AC')" class="calc-btn text-vRose bg-white/60 dark:bg-white/5 border border-white/50 dark:border-white/5 shadow-sm text-sm">AC</button>
+        <button type="button" onclick="window.calcPress('%')" class="calc-btn text-vIndigo bg-white/60 dark:bg-white/5 border border-white/50 dark:border-white/5 shadow-sm text-xl">%</button>
+        <button type="button" onclick="window.calcPress('÷')" class="calc-btn text-vIndigo bg-white/60 dark:bg-white/5 border border-white/50 dark:border-white/5 shadow-sm text-2xl">÷</button>
+        <button type="button" onclick="window.calcPress('×')" class="calc-btn text-vIndigo bg-white/60 dark:bg-white/5 border border-white/50 dark:border-white/5 shadow-sm text-2xl">×</button>
+        <button type="button" onclick="window.calcPress('1')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">1</button>
+        <button type="button" onclick="window.calcPress('2')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">2</button>
+        <button type="button" onclick="window.calcPress('3')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">3</button>
+        <button type="button" onclick="window.calcPress('−')" class="calc-btn text-vGold text-3xl bg-white/60 dark:bg-white/5 border border-white/50 dark:border-white/5 shadow-sm">−</button>
+        <button type="button" onclick="window.calcPress('4')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">4</button>
+        <button type="button" onclick="window.calcPress('5')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">5</button>
+        <button type="button" onclick="window.calcPress('6')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">6</button>
+        <button type="button" onclick="window.calcPress('+')" class="calc-btn text-vGold text-3xl bg-white/60 dark:bg-white/5 border border-white/50 dark:border-white/5 shadow-sm">+</button>
+        <button type="button" onclick="window.calcPress('7')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">7</button>
+        <button type="button" onclick="window.calcPress('8')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">8</button>
+        <button type="button" onclick="window.calcPress('9')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">9</button>
+        <button type="button" onclick="window.calcPress('=')" class="calc-btn bg-vEmerald text-[#04150c] row-span-2 text-3xl shadow-md font-extrabold">=</button>
+        <button type="button" onclick="window.calcPress('DEL')" class="calc-btn text-slate-500 bg-white/80 dark:bg-white/10 shadow-sm"><i data-lucide="delete" class="w-6 h-6 mx-auto"></i></button>
+        <button type="button" onclick="window.calcPress('0')" class="calc-btn text-slate-800 dark:text-white bg-white/80 dark:bg-white/10 shadow-sm text-xl">0</button>
+        <button type="button" onclick="window.calcPress('.')" class="calc-btn text-slate-800 dark:text-white text-3xl bg-white/80 dark:bg-white/10 shadow-sm">.</button>
+    </div>
+</div>
+
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/+esm';
 
@@ -142,7 +189,8 @@ const LANG = {
     recent: "সাম্প্রতিক লেনদেন", see_all: "সব দেখুন", no_txns: "এখনো কোনো এন্ট্রি নেই।",
     new_entry: "নতুন এন্ট্রি", income: "আয়", expense: "ব্যয়",
     amount_label: "পরিমাণ (৳)", where_label: "কোথায় আয়/ব্যয় হয়েছে?", note_label: "নোট (ঐচ্ছিক)", date_label: "তারিখ", save: "সেভ করুন",
-    history_title: "সম্পূর্ণ হিস্ট্রি", search: "খুঁজুন...", all: "সব", del: "মুছুন",
+    history_title: "সম্পূর্ণ হিস্ট্রি", search: "খুঁজুন...", all: "সব", del: "মুছুন", edit: "এডিট", edit_entry: "এন্ট্রি এডিট করুন", update_entry: "আপডেট করুন", entry_updated: "এন্ট্রি আপডেট হয়েছে!", type_label: "ধরন",
+    print_statement: "স্টেটমেন্ট প্রিন্ট", statement_title: "মাসিক স্টেটমেন্ট", print_pdf: "প্রিন্ট / PDF সেভ", close: "বন্ধ করুন", edited: "এডিট করা", total_entries: "মোট এন্ট্রি", no_entries: "এই মাসে কোনো এন্ট্রি নেই।",
     change_pin: "পিন পরিবর্তন করুন", danger: "বিপদজনক অঞ্চল", reset_all: "সম্পূর্ণ হিস্ট্রি রিসেট করুন",
     delete_account: "অ্যাকাউন্ট ও ডেটা ডিলিট করুন", logout: "লগআউট", lang_switch: "Switch to English", exit_admin: "অ্যাডমিন প্যানেল থেকে প্রস্থান",
     save_success: "এন্ট্রি সেভ হয়েছে!", req_fields: "পরিমাণ ও উৎস দিন",
@@ -162,7 +210,8 @@ const LANG = {
     recent: "Recent Transactions", see_all: "See All", no_txns: "No entries yet.",
     new_entry: "New Entry", income: "Income", expense: "Expense",
     amount_label: "Amount (৳)", where_label: "Source / Destination?", note_label: "Note (Optional)", date_label: "Date", save: "Save Entry",
-    history_title: "Full History", search: "Search...", all: "All", del: "Delete",
+    history_title: "Full History", search: "Search...", all: "All", del: "Delete", edit: "Edit", edit_entry: "Edit Entry", update_entry: "Update Entry", entry_updated: "Entry updated!", type_label: "Type",
+    print_statement: "Print Statement", statement_title: "Monthly Statement", print_pdf: "Print / Save PDF", close: "Close", edited: "Edited", total_entries: "Total Entries", no_entries: "No entries this month.",
     change_pin: "Change PIN", danger: "Danger Zone", reset_all: "Reset Full History",
     delete_account: "Delete Account & Data", logout: "Logout", lang_switch: "Switch to Bengali", exit_admin: "Exit Admin Mode",
     save_success: "Entry saved!", req_fields: "Amount and Source required",
@@ -217,9 +266,6 @@ window.supa = null; window.session = null; window.profile = null;
 window.adminToken = localStorage.getItem('vault_admin_token') || null;
 window.activeTab = localStorage.getItem('vault_tab') || 'dashboard';
 window.txns = []; window.feedbackList = []; window.CFG = {}; window.logoTapCount = 0;
-window.authMode = 'login'; 
-window.regState = { step: 1, email: '', otp: '', password: '' };
-window._regTimerLeft = 0; window._regTimer = null;
 window.isTxnLoading = false;
 window._pinVerified = false;
 window._pinFlowActive = false; 
@@ -246,6 +292,14 @@ const formatDate = (dateObj) => {
   return `${BN_MONTHS[dateObj.getMonth()]} ${bnNum(dateObj.getDate())}, ${bnNum(dateObj.getFullYear())}`;
 };
 const getLocalDateString = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const escHtml = (str) => String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const parseLocalDate = (str) => { const p = String(str || '').split('-').map(Number); return (p.length === 3 && p[0]) ? new Date(p[0], p[1]-1, p[2]) : new Date(str); };
+const formatTime = (iso) => { try { return new Date(iso).toLocaleTimeString(window.lang==='bn'?'bn-BD':'en-US', { hour:'numeric', minute:'2-digit' }); } catch(e){ return ''; } };
+const evalAmount = (raw) => {
+  const expr = String(raw || '').trim().replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-').replace(/,/g,'');
+  if (!expr || !/^[0-9+\-*/.%() ]+$/.test(expr)) return 0;
+  try { const res = Function('"use strict"; return (' + expr + ')')(); const n = Number(Number(res).toFixed(2)); return isFinite(n) ? n : 0; } catch(e){ return 0; }
+};
 
 window.showToast = (msg, type='success') => {
   const c = document.getElementById('toast-container'); const t = document.createElement('div');
@@ -267,13 +321,6 @@ window.showModal = (html) => {
 window.hideModal = () => {
   const mc = document.getElementById('modalContainer');
   mc.classList.add('hidden'); mc.classList.remove('flex');
-};
-
-window.togglePw = (id) => {
-  const el = document.getElementById(id); const icon = document.getElementById(id+'-icon');
-  if(el.type === 'password'){ el.type = 'text'; icon.setAttribute('data-lucide', 'eye-off'); }
-  else { el.type = 'password'; icon.setAttribute('data-lucide', 'eye'); }
-  lucide.createIcons();
 };
 
 window.showNoteInfo = (id) => {
@@ -383,63 +430,6 @@ window.linkProvider = async (provider) => {
   const { error } = await window.supa.auth.linkIdentity({ provider, options: { redirectTo: currentRedirectUrl() } });
   if (error) window.showToast(translateErr(error.message), 'error');
 };
-window.loginEmail = async () => {
-  const e = document.getElementById('auth-email').value; const p = document.getElementById('auth-pw').value;
-  if(!e || !p) return window.showToast('Fill all fields', 'error');
-  window.showToast(_t('logging_in'), 'info');
-  const { error } = await window.supa.auth.signInWithPassword({ email: e, password: p });
-  if(error) window.showToast(translateErr(error.message), 'error'); else window.showToast(_t('login_success'));
-};
-
-window.startRegTimer = () => {
-  if(window._regTimer) clearInterval(window._regTimer);
-  window._regTimerLeft = 60;
-  window._regTimer = setInterval(() => {
-    window._regTimerLeft--;
-    const btn = document.getElementById('resend-reg-btn');
-    if(btn) {
-      if(window._regTimerLeft <= 0) {
-        clearInterval(window._regTimer);
-        btn.disabled = false; btn.innerText = 'Resend Code';
-        btn.classList.add('text-vEmerald'); btn.classList.remove('text-slate-400');
-      } else {
-        btn.disabled = true; btn.innerText = `Resend in ${window._regTimerLeft}s`;
-        btn.classList.remove('text-vEmerald'); btn.classList.add('text-slate-400');
-      }
-    }
-  }, 1000);
-};
-
-window.startReg = async (isResend = false) => {
-  const e = document.getElementById('reg-email').value;
-  if(!e) return window.showToast('Enter email address', 'error');
-  window.showToast(isResend ? 'Resending Code...' : 'Sending Verification Code...', 'info');
-  const { error } = await window.supa.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true } });
-  if(error) return window.showToast(translateErr(error.message), 'error');
-  window.regState.email = e; window.regState.step = 2; window.showToast('Code sent to email', 'success'); window.render(); window.startRegTimer();
-};
-
-window.verifyRegOtp = async () => {
-  const otp = document.getElementById('reg-otp').value;
-  if(!otp) return window.showToast('Enter OTP', 'error');
-  window.showToast(_t('verifying'), 'info');
-  const { error } = await window.supa.auth.verifyOtp({ email: window.regState.email, token: otp, type: 'email' });
-  if(error) return window.showToast(translateErr(error.message), 'error');
-  if(window._regTimer) clearInterval(window._regTimer);
-  window.regState.step = 3; window.showToast('Verified! Set a password'); window.render();
-};
-
-window.setRegPassword = async () => {
-  const p1 = document.getElementById('reg-pw1').value; const p2 = document.getElementById('reg-pw2').value;
-  if(!p1 || p1.length < 6) return window.showToast('Password min 6 chars', 'error');
-  if(p1 !== p2) return window.showToast('Passwords do not match', 'error');
-  window.showToast('Saving...', 'info');
-  const { error } = await window.supa.auth.updateUser({ password: p1 });
-  if(error) return window.showToast(translateErr(error.message), 'error');
-  window.regState = { step: 1, email: '', otp: '', password: '' };
-  window.showToast('Account Created Successfully!'); window.render();
-};
-
 window._switchingAccount = false;
 window.switchAccount = async () => {
   if (window._switchingAccount) return;
@@ -449,7 +439,7 @@ window.switchAccount = async () => {
   const pinContainer = document.getElementById('pinContainer');
   if (pinContainer) pinContainer.classList.add('hidden');
 
-  window.session = null; window.profile = null; window.txns = []; window._pinVerified = false; window.isTxnLoading = false; window.authMode = 'login';
+  window.session = null; window.profile = null; window.txns = []; window._pinVerified = false; window.isTxnLoading = false;
   localStorage.removeItem('vault_admin_token'); localStorage.removeItem('vault_pending_delete');
 
   hideBoot();
@@ -615,12 +605,6 @@ window.render = () => {
   }
 };
 
-window.switchAuthMode = (mode) => { 
-  window.authMode = mode; window.regState.step = 1; 
-  if(window._regTimer) clearInterval(window._regTimer);
-  window.render(); 
-};
-
 function getDevCreditBar() {
   return `
   <div class="w-full bg-slate-200 dark:bg-[#101014] text-slate-700 dark:text-white border-b border-slate-300 dark:border-white/5 py-1.5 md:py-2.5 px-3 md:px-4 flex flex-wrap justify-center items-center gap-x-2 gap-y-0.5 text-[9px] md:text-[11px] font-bold z-50 shadow-sm md:shadow-md shrink-0 transition-colors">
@@ -662,85 +646,20 @@ function buildLandingDesktopWrapper() {
 }
 
 function buildLandingForm(){
-  let formHtml = '';
-  if (window.authMode === 'login') {
-    formHtml = `
-      <div class="space-y-4 w-full">
-        <input type="email" id="auth-email" placeholder="Email address" class="w-full px-4 py-3.5 rounded-2xl glass-input dyn-focus text-[14px] outline-none">
-        <div class="relative">
-          <input type="password" id="auth-pw" placeholder="Password" class="w-full px-4 py-3.5 rounded-2xl glass-input dyn-focus text-[14px] outline-none pr-10">
-          <i data-lucide="eye" id="auth-pw-icon" onclick="window.togglePw('auth-pw')" class="absolute right-3 top-3.5 w-5 h-5 text-slate-400 cursor-pointer hover:text-vEmerald"></i>
-        </div>
-        <button onclick="window.loginEmail()" class="w-full py-3.5 bg-vEmerald text-[#04150c] rounded-2xl font-bold shadow-lg shadow-vEmerald/20 active:scale-95 transition-all text-[15px]">Log In</button>
-        <div class="text-center pt-2"><button onclick="window.switchAuthMode('register')" class="text-[13px] font-bold text-vEmerald hover:underline">Create new account</button></div>
-      </div>
-    `;
-  } else if (window.authMode === 'register') {
-    if(window.regState.step === 1) {
-      formHtml = `
-        <div class="space-y-4 w-full">
-          <h3 class="disp font-bold text-xl mb-1">Create Account</h3>
-          <p class="text-xs text-slate-500 mb-4">We'll send a code to verify.</p>
-          <input type="email" id="reg-email" placeholder="Enter your email" value="${window.regState.email}" class="w-full px-4 py-3.5 rounded-2xl glass-input dyn-focus text-[14px] outline-none">
-          <button onclick="window.startReg()" class="w-full py-3.5 bg-vEmerald text-[#04150c] rounded-2xl font-bold shadow-lg shadow-vEmerald/20 active:scale-95 transition-all text-[15px]">Send Verification Code</button>
-          <div class="text-center pt-2"><button onclick="window.switchAuthMode('login')" class="text-[12px] font-bold text-slate-500 hover:text-vEmerald hover:underline">Back to Login</button></div>
-        </div>
-      `;
-    } else if (window.regState.step === 2) {
-      const btnText = window._regTimerLeft > 0 ? `Resend in ${window._regTimerLeft}s` : 'Resend Code';
-      const btnClass = window._regTimerLeft > 0 ? 'text-slate-400' : 'text-vEmerald';
-      formHtml = `
-        <div class="space-y-4 w-full text-center">
-          <h3 class="disp font-bold text-xl mb-1">Verify Email</h3>
-          <p class="text-xs text-slate-500 mb-4">Enter the code sent to<br><b class="text-slate-800 dark:text-white">${window.regState.email}</b></p>
-          <input type="text" id="reg-otp" placeholder="00000000" class="w-full px-4 py-3.5 rounded-2xl glass-input dyn-focus text-center tracking-[0.4em] font-mono font-bold text-lg outline-none mb-1" maxlength="8">
-          <button onclick="window.verifyRegOtp()" class="w-full py-3.5 bg-vEmerald text-[#04150c] rounded-2xl font-bold shadow-lg shadow-vEmerald/20 active:scale-95 transition-all text-[15px]">Verify Code</button>
-          <button id="resend-reg-btn" onclick="window.startReg(true)" class="text-xs font-bold mt-3 hover:underline ${btnClass}" ${window._regTimerLeft > 0 ? 'disabled' : ''}>${btnText}</button>
-          <div class="mt-2"><button onclick="window.regState.step=1; window.render();" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-white">Change Email</button></div>
-        </div>
-      `;
-    } else if (window.regState.step === 3) {
-      formHtml = `
-        <div class="space-y-4 w-full text-center">
-          <h3 class="disp font-bold text-xl mb-1">Secure Account</h3>
-          <p class="text-xs text-slate-500 mb-4">Create a strong password</p>
-          <div class="relative">
-            <input type="password" id="reg-pw1" placeholder="New Password" class="w-full px-4 py-3.5 rounded-2xl glass-input dyn-focus text-[14px] outline-none pr-10">
-            <i data-lucide="eye" id="reg-pw1-icon" onclick="window.togglePw('reg-pw1')" class="absolute right-3 top-3.5 w-5 h-5 text-slate-400 cursor-pointer hover:text-vEmerald"></i>
-          </div>
-          <div class="relative">
-            <input type="password" id="reg-pw2" placeholder="Confirm Password" class="w-full px-4 py-3.5 rounded-2xl glass-input dyn-focus text-[14px] outline-none pr-10">
-            <i data-lucide="eye" id="reg-pw2-icon" onclick="window.togglePw('reg-pw2')" class="absolute right-3 top-3.5 w-5 h-5 text-slate-400 cursor-pointer hover:text-vEmerald"></i>
-          </div>
-          <button onclick="window.setRegPassword()" class="w-full py-3.5 bg-vEmerald text-[#04150c] rounded-2xl font-bold shadow-lg shadow-vEmerald/20 active:scale-95 transition-all text-[15px]">Finish Registration</button>
-        </div>
-      `;
-    }
-  }
-
   return `
     <div class="glass p-8 md:p-10 rounded-[32px] w-full flex flex-col items-center relative shadow-xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-[#141414]/70 backdrop-blur-3xl">
-      ${formHtml}
-      
-      ${(window.authMode==='login' || (window.authMode==='register' && window.regState.step===1)) ? `
-      <div class="flex items-center w-full gap-3 my-6 opacity-60">
-        <div class="flex-1 h-px bg-slate-300 dark:bg-white/20"></div>
-        <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">OR CONTINUE WITH</span>
-        <div class="flex-1 h-px bg-slate-300 dark:bg-white/20"></div>
-      </div>
-      
-      <div class="grid grid-cols-2 gap-3 w-full">
-        <button onclick="window.loginProvider('google')" class="flex items-center justify-center gap-2 bg-white dark:bg-white/10 text-slate-800 dark:text-white px-4 py-3 rounded-2xl font-bold shadow-sm active:scale-95 transition-all border border-slate-200 dark:border-white/5 text-sm hover:bg-slate-50 dark:hover:bg-white/20">
+      <div class="space-y-3 w-full">
+        <button onclick="window.loginProvider('google')" class="flex items-center justify-center gap-2 bg-white dark:bg-white/10 text-slate-800 dark:text-white px-4 py-3.5 rounded-2xl w-full font-bold shadow-sm active:scale-95 transition-all border border-slate-200 dark:border-white/5 text-sm hover:bg-slate-50 dark:hover:bg-white/20">
           <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.47c-.28 1.5-1.13 2.78-2.4 3.63v3h3.88c2.27-2.09 3.57-5.17 3.57-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.11C3.25 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28V6.61H1.27A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.27 5.39l4-3.11z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.27 6.61l4 3.11C6.22 6.86 8.87 4.75 12 4.75z"/></svg> Google
         </button>
-        <button onclick="window.loginProvider('github')" class="flex items-center justify-center gap-2 bg-[#24292e] dark:bg-white/10 text-white px-4 py-3 rounded-2xl font-bold shadow-sm active:scale-95 transition-all text-sm hover:bg-black dark:hover:bg-white/20 dark:border dark:border-white/5">
+        <button onclick="window.loginProvider('github')" class="flex items-center justify-center gap-2 bg-[#24292e] dark:bg-white/10 text-white px-4 py-3.5 rounded-2xl w-full font-bold shadow-sm active:scale-95 transition-all text-sm hover:bg-black dark:hover:bg-white/20 dark:border dark:border-white/5">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg> GitHub
         </button>
-      </div>` : ''}
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium text-center mt-5">${window.lang==='bn' ? 'Google বা GitHub দিয়ে লগইন করুন' : 'Continue with Google or GitHub'}</p>
     </div>
   `;
 }
-
 function buildSuspended(){
   const reason = window.profile?.suspend_reason || 'Violation of terms.';
   const waLink = window.CFG?.developerWhatsapp || '#';
@@ -1094,7 +1013,7 @@ function updateNav(){
     else { el.classList.toggle('translate-x-[26px]', htmlDark); }
   });
 }
-window.changeTab = (tab) => { if (tab === 'manage' && !window.adminToken) return; window.activeTab = tab; localStorage.setItem('vault_tab', tab); window.render(); };
+window.changeTab = (tab) => { if (window.closeCalc) window.closeCalc(); if (tab === 'manage' && !window.adminToken) return; window.activeTab = tab; localStorage.setItem('vault_tab', tab); window.render(); };
 window.toggleTheme = () => { const html = document.documentElement; html.classList.toggle('dark'); localStorage.setItem('vault_theme', html.classList.contains('dark') ? 'dark' : 'light'); updateNav(); };
 
 function buildTabContent(){
@@ -1176,6 +1095,69 @@ function txnRow(t){
   </div>`;
 }
 
+
+// Calculator (ported from OweTrack)
+window._calcTargetId = 'entryAmount';
+window.openCalc = (targetId) => {
+    if (targetId) window._calcTargetId = targetId;
+    const calc = document.getElementById('calc-keyboard');
+    const main = document.getElementById('mainContentScroll') || document.querySelector('main');
+    if(calc) {
+        calc.style.visibility = 'visible';
+        requestAnimationFrame(() => {
+            calc.classList.remove('translate-y-full');
+            if(main && window._calcTargetId === 'entryAmount') {
+                main.style.paddingBottom = `${calc.offsetHeight + 20}px`;
+                setTimeout(() => {
+                    const inputRow = document.getElementById('amount-input-row');
+                    if(inputRow) inputRow.scrollIntoView({ behavior:'smooth', block:'center' });
+                }, 100);
+            }
+        });
+    }
+};
+window.closeCalc = () => {
+    const calc = document.getElementById('calc-keyboard');
+    const main = document.getElementById('mainContentScroll') || document.querySelector('main');
+    if(calc) {
+        calc.classList.add('translate-y-full');
+        if(main) main.style.paddingBottom = '';
+        setTimeout(() => { calc.style.visibility = 'hidden'; }, 300);
+    }
+};
+window.calcPress = (key) => {
+    const input = document.getElementById(window._calcTargetId || 'entryAmount');
+    if (!input) return;
+    let val = input.value || "";
+    if (key === 'AC') { val = ""; }
+    else if (key === 'DEL') { val = val.slice(0, -1); }
+    else if (key === '=') {
+        const res = evalAmount(val);
+        if (res) val = String(res);
+    } else {
+        const lastChar = val.slice(-1);
+        const isOp = (c) => ['+','−','×','÷','%'].includes(c);
+        if (isOp(key) && isOp(lastChar)) val = val.slice(0, -1) + key;
+        else val += key;
+    }
+    input.value = val;
+};
+window.handleCalcKeydown = (e) => {
+    const allowedKeys = ['0','1','2','3','4','5','6','7','8','9','.','Backspace','Delete','Enter','=','+','-','*','/','%'];
+    if (!allowedKeys.includes(e.key)) {
+        if(!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault();
+        return;
+    }
+    e.preventDefault();
+    let k = e.key;
+    if (k === 'Backspace' || k === 'Delete') window.calcPress('DEL');
+    else if (k === 'Enter' || k === '=') window.calcPress('=');
+    else if (k === '*') window.calcPress('×');
+    else if (k === '/') window.calcPress('÷');
+    else if (k === '-') window.calcPress('−');
+    else window.calcPress(k);
+};
+
 window._entryType = window._entryType || 'income';
 function buildAdd(){
   const todayStr = getLocalDateString();
@@ -1188,12 +1170,12 @@ function buildAdd(){
   <h2 class="disp text-2xl font-extrabold mb-5 flex items-center gap-2 tracking-tight mt-2"><i data-lucide="plus-circle" class="w-6 h-6 text-vEmerald"></i> ${_t('new_entry')}</h2>
   <div class="glass rounded-[28px] p-5 md:p-7 shadow-sm">
     <div class="space-y-4">
-      <div class="flex items-end gap-3">
+      <div class="flex items-end gap-3" id="amount-input-row">
         <div class="flex-1">
           <label class="text-[10px] font-bold uppercase text-slate-500 mb-1.5 block">${_t('amount_label')}</label>
           <div class="relative">
             <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-400">৳</span>
-            <input id="entryAmount" type="number" placeholder="0.00" class="w-full pl-10 pr-4 py-3 rounded-2xl glass-input dyn-focus text-base font-bold outline-none transition-all shadow-inner">
+            <input id="entryAmount" inputmode="none" type="text" placeholder="0.00" class="w-full pl-10 pr-4 py-3 rounded-2xl glass-input dyn-focus text-base font-bold outline-none transition-all shadow-inner mono" onfocus="window.openCalc('entryAmount')" onclick="window.openCalc('entryAmount')" onkeydown="window.handleCalcKeydown(event)">
           </div>
         </div>
         <div class="w-[60px] shrink-0 flex flex-col items-center">
@@ -1231,6 +1213,7 @@ window.setEntryType = (type) => {
   document.documentElement.style.setProperty('--focus-ring', type === 'income' ? 'rgba(18,183,106,0.4)' : 'rgba(242,73,92,0.4)');
 };
 window.submitEntry = async () => {
+  window.closeCalc();
   const btn = document.getElementById('entrySaveBtn'); 
   if(!btn) return;
   const og = btn.innerHTML; 
@@ -1239,7 +1222,7 @@ window.submitEntry = async () => {
   lucide.createIcons();
 
   try {
-    const amount = Number(document.getElementById('entryAmount').value); 
+    const amount = evalAmount(document.getElementById('entryAmount').value); 
     const source = document.getElementById('entrySource').value.trim();
     if (!amount || amount <= 0 || !source) throw new Error(_t('req_fields'));
 
@@ -1276,7 +1259,10 @@ function buildHistory(){
     list.sort((a,b) => (new Date(b.txn_date) - new Date(a.txn_date)) || (new Date(b.created_at) - new Date(a.created_at)));
   }
   return `
-  <h2 class="disp text-2xl font-extrabold mb-4 flex items-center gap-2 tracking-tight mt-2"><i data-lucide="history" class="w-6 h-6 text-vEmerald"></i> ${_t('history_title')}</h2>
+  <div class="flex items-center justify-between gap-3 mb-4 mt-2">
+    <h2 class="disp text-2xl font-extrabold flex items-center gap-2 tracking-tight"><i data-lucide="history" class="w-6 h-6 text-vEmerald"></i> ${_t('history_title')}</h2>
+    <button type="button" onclick="window.openStatement()" title="${_t('print_statement')}" class="px-3 py-2.5 rounded-2xl bg-vEmerald/15 text-vEmerald border border-vEmerald/30 font-bold text-[11px] flex items-center gap-1.5 active:scale-95 transition-transform shrink-0"><i data-lucide="printer" class="w-4 h-4"></i><span class="hidden sm:inline">${_t('print_statement')}</span></button>
+  </div>
   <div class="flex gap-2 mb-3">
     ${['all','income','expense'].map(f=> `<button type="button" onclick="window._historyFilter='${f}'; window.render();" class="px-4 py-2 rounded-xl text-[11px] font-bold border transition-colors ${window._historyFilter===f?'bg-vEmerald text-[#04150c] border-vEmerald':'bg-white/50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-500'}">${f==='all'?_t('all'):(f==='income'?_t('income'):_t('expense'))}</button>`).join('')}
     <div class="relative flex-1">
@@ -1303,7 +1289,10 @@ function buildHistory(){
         </div>
         <div class="text-right shrink-0">
           <span class="font-bold disp block tracking-tight text-sm ${t.type==='income'?'text-vEmerald':'text-vRose'}">${t.type==='income'?'+':'-'}৳ ${bnNum(t.amount)}</span>
-          <button type="button" onclick="window.deleteTxn('${t.id}')" class="text-[10px] text-slate-400 hover:text-vRose font-bold mt-1.5 transition-colors">${_t('del')}</button>
+          <div class="flex items-center justify-end gap-3 mt-1.5">
+            <button type="button" onclick="window.openEditEntry('${t.id}')" class="text-[10px] text-slate-400 hover:text-vEmerald font-bold transition-colors flex items-center gap-0.5"><i data-lucide="pencil" class="w-3 h-3"></i>${_t('edit')}</button>
+            <button type="button" onclick="window.deleteTxn('${t.id}')" class="text-[10px] text-slate-400 hover:text-vRose font-bold transition-colors">${_t('del')}</button>
+          </div>
         </div>
       </div>`).join('') || `<div class="p-10 text-center text-slate-500 text-sm font-medium">${_t('no_txns')}</div>`)}
     </div>
@@ -1315,6 +1304,207 @@ function buildHistory(){
     </div>` : ''}
   </div>`;
 }
+
+
+window._editEntryType = 'income';
+window.setEditEntryType = (type) => {
+  window._editEntryType = type;
+  const isInc = type === 'income';
+  const iBtn = document.getElementById('editTypeIncomeBtn');
+  const eBtn = document.getElementById('editTypeExpenseBtn');
+  const sBtn = document.getElementById('editEntrySaveBtn');
+  if (iBtn) iBtn.className = `flex-1 py-2.5 rounded-xl font-bold text-xs transition-all border ${isInc ? 'bg-vEmerald text-[#04150c] border-vEmerald shadow-sm' : 'glass-input text-slate-500 border-transparent'}`;
+  if (eBtn) eBtn.className = `flex-1 py-2.5 rounded-xl font-bold text-xs transition-all border ${!isInc ? 'bg-vRose text-white border-vRose shadow-sm' : 'glass-input text-slate-500 border-transparent'}`;
+  if (sBtn) sBtn.className = `flex-1 py-3 rounded-2xl font-bold shadow-lg active:scale-95 transition-transform ${isInc ? 'bg-vEmerald text-[#04150c] shadow-vEmerald/20' : 'bg-vRose text-white shadow-vRose/20'}`;
+};
+
+window.openEditEntry = (id) => {
+  window.closeCalc();
+  const t = window.txns.find(x => x.id === id);
+  if (!t) return;
+  window._editEntryType = t.type || 'income';
+  const isInc = window._editEntryType === 'income';
+  window.showModal(`
+    <div class="text-left">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="disp font-bold text-lg">${_t('edit_entry')}</h3>
+        <button type="button" onclick="window.closeCalc();window.hideModal()" class="p-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-vRose"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <label class="text-[10px] font-bold uppercase text-slate-500 mb-1.5 block">${_t('type_label')}</label>
+      <div class="flex gap-2 mb-3.5">
+        <button type="button" id="editTypeIncomeBtn" onclick="window.setEditEntryType('income')" class="flex-1 py-2.5 rounded-xl font-bold text-xs transition-all border ${isInc ? 'bg-vEmerald text-[#04150c] border-vEmerald shadow-sm' : 'glass-input text-slate-500 border-transparent'}">${_t('income')}</button>
+        <button type="button" id="editTypeExpenseBtn" onclick="window.setEditEntryType('expense')" class="flex-1 py-2.5 rounded-xl font-bold text-xs transition-all border ${!isInc ? 'bg-vRose text-white border-vRose shadow-sm' : 'glass-input text-slate-500 border-transparent'}">${_t('expense')}</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+        <div>
+          <label class="text-[10px] font-bold uppercase text-slate-500 mb-1.5 block">${_t('amount_label')}</label>
+          <input id="editEntryAmount" type="text" inputmode="none" value="${escHtml(t.amount)}" class="w-full px-3.5 py-3 rounded-2xl glass-input dyn-focus text-sm font-bold mono outline-none" onfocus="window.openCalc('editEntryAmount')" onclick="window.openCalc('editEntryAmount')" onkeydown="window.handleCalcKeydown(event)">
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase text-slate-500 mb-1.5 block">${_t('date_label')}</label>
+          <input id="editEntryDate" type="date" value="${escHtml(t.txn_date || getLocalDateString())}" class="w-full px-3 py-3 rounded-2xl glass-input dyn-focus text-xs font-semibold outline-none">
+        </div>
+      </div>
+      <label class="text-[10px] font-bold uppercase text-slate-500 mb-1.5 block">${_t('where_label')} *</label>
+      <input id="editEntrySource" type="text" value="${escHtml(t.category || '')}" placeholder="..." class="w-full px-3.5 py-3 rounded-2xl glass-input dyn-focus text-[13px] font-medium outline-none mb-3.5">
+      <label class="text-[10px] font-bold uppercase text-slate-500 mb-1.5 block">${_t('note_label')}</label>
+      <textarea id="editEntryNote" placeholder="..." class="w-full px-3.5 py-3 rounded-2xl glass-input dyn-focus text-[13px] font-medium outline-none min-h-[76px] resize-none mb-4">${escHtml(t.note || '')}</textarea>
+      <div class="flex gap-3">
+        <button type="button" onclick="window.closeCalc();window.hideModal()" class="flex-1 py-3 bg-slate-200 dark:bg-white/10 rounded-2xl font-bold active:scale-95 transition-transform">${_t('close')}</button>
+        <button type="button" id="editEntrySaveBtn" onclick="window.saveEditedEntry('${t.id}')" class="flex-1 py-3 rounded-2xl font-bold shadow-lg active:scale-95 transition-transform ${isInc ? 'bg-vEmerald text-[#04150c] shadow-vEmerald/20' : 'bg-vRose text-white shadow-vRose/20'}">${_t('update_entry')}</button>
+      </div>
+    </div>`);
+};
+
+window.saveEditedEntry = async (id) => {
+  window.closeCalc();
+  const btn = document.getElementById('editEntrySaveBtn');
+  const og = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin mx-auto"></i>'; lucide.createIcons(); }
+  try {
+    const amount = evalAmount(document.getElementById('editEntryAmount')?.value || '');
+    const category = (document.getElementById('editEntrySource')?.value || '').trim();
+    if (!amount || amount <= 0 || !category) throw new Error(_t('req_fields'));
+    const existing = window.txns.find(x => x.id === id);
+    const updates = {
+      type: window._editEntryType || 'income',
+      amount,
+      category,
+      note: (document.getElementById('editEntryNote')?.value || '').trim() || null,
+      txn_date: document.getElementById('editEntryDate')?.value || getLocalDateString()
+    };
+    const { data, error } = await window.supa.from('transactions').update(updates).eq('id', id).select();
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error(window.lang==='bn' ? 'আপডেট হয়নি — Supabase-এ transactions টেবিলে UPDATE policy আছে কিনা দেখুন' : 'Update blocked — check the UPDATE policy on the transactions table in Supabase');
+    const idx = window.txns.findIndex(x => x.id === id);
+    if (idx !== -1) window.txns[idx] = data[0];
+    window.notify('transaction_edit', { type: updates.type, amount, category, ref_id: existing?.ref_id || '' });
+    window.hideModal();
+    window.showToast(_t('entry_updated'));
+    window.render();
+  } catch (e) {
+    window.showToast(translateErr(e.message), 'error');
+    if (btn) { btn.disabled = false; btn.innerHTML = og; lucide.createIcons(); }
+  }
+};
+
+window.openStatement = (monthStr) => {
+  window.closeCalc();
+  const now = new Date();
+  const month = monthStr || `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const [y, m] = month.split('-').map(Number);
+  const monthDate = new Date(y, m-1, 1);
+  const rows = window.txns.filter(t => String(t.txn_date || '').startsWith(month))
+    .slice().sort((a,b) => (new Date(b.txn_date) - new Date(a.txn_date)) || (new Date(b.created_at) - new Date(a.created_at)));
+  const income = rows.filter(t=>t.type==='income').reduce((sum,t)=>sum+Number(t.amount),0);
+  const expense = rows.filter(t=>t.type==='expense').reduce((sum,t)=>sum+Number(t.amount),0);
+  const balance = income - expense;
+  const isBn = window.lang === 'bn';
+  const monthLabel = isBn ? `${BN_MONTHS[m-1]} ${bnNum(y)}` : `${EN_MONTHS[m-1]} ${y}`;
+  const periodText = isBn ? `${monthLabel} মাসের স্টেটমেন্ট` : `Statement for ${monthLabel}`;
+  const balanceLabel = _t('balance');
+  const balanceBg = balance >= 0 ? 'background:#dcfce7;border-color:#22c55e;color:#14532d;' : 'background:#fee2e2;border-color:#ef4444;color:#7f1d1d;';
+  const userName = window.profile?.full_name || 'User';
+  const userEmail = (typeof getDisplayEmail === 'function') ? getDisplayEmail() : (window.session?.user?.email || '');
+
+  const renderCard = (t, serialNum, isInc) => {
+    const boxClass = isInc ? 'stmt-box-income' : 'stmt-box-expense';
+    const badgeBg = isInc ? 'background:#16a34a;color:#ffffff;' : 'background:#dc2626;color:#ffffff;';
+    const noteBg = isInc ? 'background:rgba(255,255,255,0.72);border:1px solid rgba(22,163,74,0.28);' : 'background:rgba(255,255,255,0.72);border:1px solid rgba(220,38,38,0.28);';
+    const dateStr = formatDate(parseLocalDate(t.txn_date));
+    const timeStr = t.created_at ? formatTime(t.created_at) : '';
+    const wasEdited = t.updated_at && t.created_at && (new Date(t.updated_at).getTime() - new Date(t.created_at).getTime() > 5000);
+    return `
+      <div class="${boxClass} rounded-2xl p-4 sm:p-5 min-h-[120px] flex flex-col justify-between gap-2.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full" style="${badgeBg}">#${bnNum(serialNum)} &bull; ${isInc ? _t('income') : _t('expense')}</span>
+          ${t.ref_id ? `<span class="text-[10px] font-bold mono opacity-75">#${escHtml(t.ref_id)}</span>` : ''}
+        </div>
+        <div>
+          <p class="text-xl sm:text-2xl font-extrabold mono tracking-tight leading-none">৳ ${bnNum(t.amount)}</p>
+          ${t.category ? `<p class="text-[13px] font-bold mt-2 leading-snug">${escHtml(t.category)}</p>` : ''}
+        </div>
+        ${t.note ? `<div class="rounded-xl px-3 py-2 text-[12px] font-medium whitespace-pre-wrap leading-relaxed" style="${noteBg}">${escHtml(t.note)}</div>` : ''}
+        <div class="pt-2 border-t border-black/10 flex items-center justify-between gap-2 flex-wrap text-[11px] font-semibold opacity-80">
+          <span>${dateStr}${timeStr ? ' &bull; ' + timeStr : ''}</span>
+          ${wasEdited ? `<span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-black/10">${_t('edited')}</span>` : ''}
+        </div>
+      </div>`;
+  };
+
+  const rowsHtml = rows.length ? rows.map((t, idx) => {
+    const serialNum = rows.length - idx;
+    const emptyBox = `<div class="stmt-box-empty rounded-2xl min-h-[120px]"></div>`;
+    return t.type === 'income'
+      ? `<div class="stmt-row grid grid-cols-2 gap-3 sm:gap-5 mb-5">${emptyBox}${renderCard(t, serialNum, true)}</div>`
+      : `<div class="stmt-row grid grid-cols-2 gap-3 sm:gap-5 mb-5">${renderCard(t, serialNum, false)}${emptyBox}</div>`;
+  }).join('') : `<div class="text-center py-12 text-slate-400 font-semibold text-sm">${_t('no_entries')}</div>`;
+
+  const overlay = document.getElementById('statementOverlay');
+  overlay.innerHTML = `
+    <div class="no-print sticky top-0 z-20 bg-slate-900/95 border-b border-white/10 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+      <button type="button" onclick="window.closeStatement()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-transform">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> ${_t('close')}
+      </button>
+      <div class="flex items-center gap-2">
+        <input type="month" value="${month}" onchange="window.openStatement(this.value)" class="px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold outline-none border border-white/10">
+        <span class="text-white font-bold text-sm disp truncate hidden sm:inline">${_t('statement_title')}</span>
+      </div>
+      <button type="button" onclick="window.printStatement()" class="px-4 py-2 rounded-xl bg-vEmerald text-[#04150c] text-xs font-extrabold flex items-center gap-1.5 shadow-lg active:scale-95 transition-transform">
+        <i data-lucide="printer" class="w-4 h-4"></i> ${_t('print_pdf')}
+      </button>
+    </div>
+    <div id="statementWrap" class="w-full max-w-[210mm] mx-auto p-3 sm:p-6 pb-12">
+      <div id="statementSheet" class="bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8 min-h-[270mm]">
+        <div class="border-b-2 border-slate-200 pb-5 mb-5">
+          <div class="flex items-start justify-between gap-4 flex-wrap mb-3">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-600 mb-1">Vault Fund Tracker &bull; ${_t('statement_title')}</p>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${escHtml(userName)}</h1>
+              ${userEmail ? `<p class="text-sm font-semibold text-slate-600 mt-1">${escHtml(userEmail)}</p>` : ''}
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${_t('total_entries')}</p>
+              <p class="text-lg font-extrabold mono text-slate-800">${bnNum(rows.length)}</p>
+            </div>
+          </div>
+          <div class="stmt-period-bar rounded-xl px-4 py-2.5 text-xs sm:text-[13px] font-bold text-slate-700" style="background:#f1f5f9;border:1px solid #cbd5e1;">${periodText}</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">
+          <div class="stmt-summary-card rounded-2xl p-3 sm:p-4 text-center border-2" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 mb-1">${_t('total_out')}</p>
+            <p class="text-base sm:text-lg font-extrabold mono">৳ ${bnNum(expense)}</p>
+          </div>
+          <div class="stmt-summary-card rounded-2xl p-3 sm:p-4 text-center border-2" style="background:#f0fdf4;border-color:#86efac;color:#166534;">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 mb-1">${_t('total_in')}</p>
+            <p class="text-base sm:text-lg font-extrabold mono">৳ ${bnNum(income)}</p>
+          </div>
+          <div class="stmt-summary-card rounded-2xl p-3 sm:p-4 text-center border-2" style="${balanceBg}">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 mb-1">${balanceLabel}</p>
+            <p class="text-base sm:text-lg font-extrabold mono">৳ ${bnNum(balance)}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 mb-4">
+          <div class="stmt-col-head rounded-xl py-2.5 px-3 text-center font-extrabold text-xs sm:text-sm uppercase tracking-wider border-2" style="background:#fee2e2;border-color:#ef4444;color:#991b1b;">${_t('expense')}</div>
+          <div class="stmt-col-head rounded-xl py-2.5 px-3 text-center font-extrabold text-xs sm:text-sm uppercase tracking-wider border-2" style="background:#dcfce7;border-color:#22c55e;color:#166534;">${_t('income')}</div>
+        </div>
+        <div>${rowsHtml}</div>
+        <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between flex-wrap gap-2 text-[11px] font-semibold text-slate-400">
+          <span>Vault Fund Tracker</span>
+          <span>${isBn ? 'তৈরির সময়:' : 'Generated:'} ${formatDate(now)}${formatTime(now.toISOString()) ? ' &bull; ' + formatTime(now.toISOString()) : ''}</span>
+        </div>
+      </div>
+    </div>`;
+  overlay.classList.remove('hidden');
+  overlay.classList.add('flex');
+  overlay.scrollTop = 0;
+  lucide.createIcons();
+};
+window.closeStatement = () => {
+  const overlay = document.getElementById('statementOverlay');
+  if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); overlay.innerHTML = ''; }
+};
+window.printStatement = () => { window.print(); };
 
 window.deleteTxn = async (id) => {
   try {
@@ -2215,7 +2405,6 @@ async function boot() {
       window.txns = [];
       window._pinVerified = false;
       try { if (window.supa) await window.supa.auth.signOut({ scope: 'local' }); } catch (e) {}
-      window.authMode = 'login';
       finishBoot();
       return;
     }
