@@ -17,6 +17,9 @@ module.exports = async (req, res) => {
     case 'transaction_add':
       msg = `💰 <b>${details.type === 'income' ? 'Income Added' : 'Expense Added'}</b>\n👤 ${name}\n🏷️ ${details.category}\n💵 ৳${details.amount}\n🔑 Ref #${details.ref_id}`;
       break;
+    case 'transaction_edit':
+      msg = `✏️ <b>Transaction Edited</b>\n👤 ${name}\n🏷️ ${details.category}\n💵 ৳${details.amount}\n🔑 Ref #${details.ref_id}`;
+      break;
     case 'transaction_delete':
       msg = `🗑️ <b>Transaction Deleted</b>\n👤 ${name}\n🔑 Ref #${details.ref_id}\n💵 ৳${details.amount}`;
       break;
